@@ -1,4 +1,7 @@
 {
+  "name": "qr-ordering",
+  "version": "1.0.0",
+  "description": "QR Ordering API",
   "dependencies": {
     "@nestjs/swagger": "^12.1.3"
   }
