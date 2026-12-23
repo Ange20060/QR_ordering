@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  WAITER
+  COOK
+  CASHIER
+  MANAGER
+}
+
+enum RestaurantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model Restaurant {
+  id              String           @id @default(uuid())
+  name            String
+  status          RestaurantStatus @default(ACTIVE)
+  acceptingOrders Boolean          @default(true)
+  timezone        String           @default("Africa/Porto-Novo")
+  currency        String           @default("XOF")
+  createdAt       DateTime         @default(now())
+  memberships     Membership[]
+  categories      Category[]
+  menuItems       MenuItem[]
+  tables          DiningTable[]
+}
+
+model User {
+  id              String       @id @default(uuid())
+  fullName        String
+  identifier      String       @unique
+  passwordHash    String
+  isPlatformAdmin Boolean      @default(false)
+  active          Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  memberships     Membership[]
+}
+
+model Membership {
+  id           String     @id @default(uuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  role         Role
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, restaurantId])
+}
+
+model Category {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  name         String
+  position     Int        @default(0)
+  active       Boolean    @default(true)
+  items        MenuItem[]
+
+  @@unique([id, restaurantId])
+}
+
+model MenuItem {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  categoryId   String
+  category     Category   @relation(fields: [categoryId, restaurantId], references: [id, restaurantId])
+  name         String
+  description  String?
+  price        Int
+  photoUrl     String?
+  active       Boolean    @default(true)
+  available    Boolean    @default(true)
+}
+
+model DiningTable {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  label        String
+  qrTokenHash  String?    @unique
+  active       Boolean    @default(true)
+
+  @@unique([restaurantId, label])
+}
